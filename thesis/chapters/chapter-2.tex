@@ -1,0 +1,13 @@
+\chapter{Intended Approach}
+
+\label{chap:intended-approach}
+
+In this section, we outline the intended approach for developing the proposed editorial system. The approach builds upon the insights gained from the background and related work discussed in previous sections.
+
+While the background and related work discussed in this report generally address either entire national legislative systems or EU legislation as a whole, the proposed system deliberately narrows its scope to the domain of cybersecurity. This choice is motivated by the need to keep the project technically manageable and conceptually cohesive, while still addressing the specific challenges of EU-level legislation rather than national law. Cybersecurity legislation is also one of the most rapidly evolving areas of European regulation.
+
+The emphasis of the proposed system is explicitly human-centred. Distinct roles, such as administrators, editors, and reviewers, are assumed to be central actors in the legislative management process. Machine learning and natural language processing techniques are therefore considered as supportive tools, for example to assist in document classification or prioritisation, rather than as autonomous decision-making components.
+
+At the data acquisition level, the system will rely on the EUR-Lex portal \cite{eurlex} and the Cellar repository \cite{cellar}, for retrieving legal documents and metadata. While documents are currently available in Formex XML format \cite{formex}, the system will use the Akoma Ntoso \cite{akn} format due to its suitability for lifecycle management, extensibility, semantic enrichment, and ongoing widespread adoption. This requires a dedicated converter from Formex to Akoma Ntoso in the system.
+
+The overall architecture will draw inspiration from existing research while adapting it to the specific requirements of EU cybersecurity legislation. A property graph model \cite{property-graph} can be employed as the underlying data structure. LexDrafter \cite{lexdrafter} software can be directly integrated in the system to support terminology management and definition consistency. Finally, Eunomos \cite{eunomos} serves as a conceptual reference for combining structured legal documents, ontologies, and editorial workflows, while extending these ideas beyond national legislation to the multilingual, highly interconnected EU regulatory environment.

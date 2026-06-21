@@ -1,0 +1,269 @@
+\chapter{Background and Related Work}
+
+\label{chap:background}
+
+In the last decade, an extensive body of research in legal informatics has emerged, as well as attempts on dynamic systems for managing legal documents. Examples include the Eunomos system \cite{eunomos}, the IDJ platform \cite{idj}, or property graph model of legislative system \cite{property-graph}. These systems rely on structured document formats, legal ontologies, and natural language processing. However, all of the mentioned systems were primarly designed and tested on national legislation (specifically the Italian legislative system). National legislation is usually monolithic, with fewer interdependencies and a more stable structure. In contrast, EU legislation is multilingual, multilayered, and overall more complex, with a higher degree of interdependence between documents. This complexity poses unique challenges for document management systems. Furthermore, existing systems often prioritize automation and computational techniques over human editorial control.
+
+In this chapter, we summarize the background and related work relevant to the proposed editorial system. We identify two main areas of focus:
+
+\begin{enumerate}
+    \item The existing EU legislative infrastructure, particularly the EUR-Lex portal \cite{eurlex} and the Cellar repository \cite{cellar}, which provide authoritative access to EU legal documents and their metadata in structured formats.
+    \item Research on dynamic legal document management systems that explore methods for structuring, processing, and managing legal texts using computational techniques.
+\end{enumerate}
+
+Finally, the report outlines intended approach of the proposed system, discussing key design decisions in relation to existing research.
+
+
+\section{EUR-Lex and Cellar Repository}
+
+The EUR-Lex portal \cite{eurlex} is the primary access point for European Union law, providing comprehensive coverage of EU legal documents. It offers advanced search capabilities, multilingual access (all of the EU's 24 official languages), links to related documents, and is updated regularly. As the time of writing, EUR-Lex provides experimental features \cite{eurlex-experimental}, such as deep linking (only for documents with a maximum size of 900 KB), visualisation of relationships (only for legal acts), and replacement of CELEX identifiers by short titles (only for links to treaties and case-law). While these features enhance user experience, they do not satisfy the needs addressed in the introduction.
+
+
+\subsection{EUR-Lex Webservice}
+
+EUR-Lex primarily serves as a source of legal documents and their metadata. It provides a webservice interface \cite{eurlex-webservice} that allows programmatic search and retrieval of structured metadata in Extensible Markup Language (XML) format. The webservice is based on the SOAP protocol \cite{soap} and is freely available after registration.
+
+
+\subsection{Cellar API}
+
+Although the webservice allows you to search within the text of the documents themselves, it cannot be used to directly download the document files. For this purpose, the Cellar repository \cite{cellar} is provided as a backend storage system for EUR-Lex. It offers a SPARQL endpoint and a RESTful API \cite{cellar-data} for direct document and metadata retrieval in various formats (PDF, HTML, Formex \cite{formex}, etc.). The repository provides also an RSS/Atom feeds API \cite{rss-atom}, which allow users to receive information about new publications or updates of existing ones.
+
+Another option for retrieving EUR-Lex documents is by creating a URL with a prescribed structure \cite{eurlex-linking}. However, the recommended way is to use EUR-Lex webservice together with Cellar API in order to get access to the complete data available in the EURLex system. Data retrieval is done in two steps:
+
+\begin{enumerate}
+    \item Query EUR-Lex data using the EUR-Lex webservice and retrieve the list of Cellar identifiers.
+    \item For each Cellar identifier invoke the Cellar API service to retrieve the required work, expression, manifestation, or content stream.
+\end{enumerate}
+
+
+\subsection{Cellar's Data Model}
+
+The Cellar repository organizes EU publications and metadata according to the Common Data Model (CDM) ontology \cite{cdm}. CDM follows the logic of the Functional Requirements for Bibliographic Records (FRBR), published by the International Federation of Library Associations \cite{frbr}. In this model, publications and their metadata follow four-level hierarchy:
+
+\begin{itemize}
+    \item \textbf{Work}: an abstract intellectual creation (e.g., a legal act considered independently of language or format).
+    \item \textbf{Expression:} A linguistic realisation of that work (e.g., the same act in different EU official languages).
+    \item \textbf{Manifestation:} The concrete embodiment of an expression in a particular format (e.g., PDF, HTML, XML).
+    \item \textbf{Item:} The physical or digital file(s) carrying the information of a manifestation.
+\end{itemize}
+
+This FRBR-based structure enables Cellar to group multiple linguistic versions and formats of the same legal act under a single conceptual entity, and to associate metadata with each level of representation. For example, a Work may link to metadata such as type, subject, identifiers, and relationships to other publications, while each Manifestation corresponds to a particular file format or presentation channel. The WEMI hierarchy is illustrated in \Cref{fig:wemi-hierarchy}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/wemi.png}
+    \caption{WEMI hierarchy \cite{cellar-data}.}
+    \label{fig:wemi-hierarchy}
+\end{figure}
+
+In addition to the WEMI hierarchy, the CDM ontology models additional semantic concepts such as \textit{Dossier}, \textit{Event}, and \textit{Agent}, which make it possible to describe legislative procedures, actors, and temporal sequences. CDM uses external semantic web standards such as SKOS \cite{skos}, OWL \cite{owl} or RDF \cite{rdf}, depending on the level of complexity the model displays. \Cref{fig:cdm-ontology} shows an overview of the main concepts and relationships in the CDM ontology used in Cellar's repository.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/cdm.png}
+    \caption{CDM ontology in Cellar's data model \cite{cellar-data}.}
+    \label{fig:cdm-ontology}
+\end{figure}
+
+
+\subsection{Formex Format}
+
+Legal documents within Cellar and EUR-Lex are available in multiple formats, including textual (PDF, HTML) and structured formats (XML). A significant portion of legal acts are also available in a specific XML format known as Formex \cite{formex} (Formalized Exchange of Electronic Publications).
+
+Formex is an XML schema standardized by the Publications Office of the EU for exchanging data between the Publication Office and its contractors. The latest version is the Formex version 4 \cite{formex-v4}. Its primary purpose is to represent legal texts in a structured, machine-readable manner that preserves logical document boundaries, tags, and the hierarchical organisation of legislative provisions.
+
+However, Formex was developed primarily for publication and exchange within the EU institutional context. It is not inherently designed for editorial workflows and advanced legal text processing, but rather for a printer to render a final law.
+
+
+\subsection{Akoma Ntoso Format}
+
+Akoma Ntoso \cite{akn} is an international XML standard for parliamentary, legislative and judiciary documents. It started as a project for African parliaments with the goal to strengthen their information systems. Over time, it has evolved into a widely adopted standard for representing legal documents in a structured and semantically rich manner.
+
+Akoma Ntoso was designed for managing documents throughout their entire lifecycle (from drafting and editing to publication and archiving). It also aims to be extensible and adaptable for the specific needs of different jurisdictions and legal systems (e.g., for individual countries).
+
+AKN4EU \cite{akn4eu} is the EU's specific implementation of the Akoma Ntoso standard. It is based on OASIS standard, Akoma Ntoso version 1.0 \cite{akn-oasis}. The Interinstitutional Metadata and Formats Committee (IMFC) decided to use AKN4EU the future machine-readable structured format for the exchange of legal documents in the EU decision-making process. It is also responsible for maintaining and updating AKN4EU as the interinstitutional standard.
+
+Some Member States have already adopted Akoma Ntoso for their national legislation. Those include Italy \cite{normattiva}, the United Kingdom \cite{uk-akn}, and Switzerland \cite{switzerland-akn}, as well as international institutions like the United Nations \cite{un-akn} and the Food and Agriculture Organization of the United Nations (FAO) \cite{fao-akn}. As for the European Parliament, the AKN4EU format has been adopted, but not yet fully implemented.
+
+
+\section{Related Work}
+
+In this section, we will go through four research works related to dynamic legal document management systems, from secondary processing and data representation of legal acts to attempts on knowledge management systems.
+
+
+\subsection{EUR-Lex-Sum}
+
+EUR-Lex-Sum \cite{eurlex-sum} is a multilingual dataset created by Dennis Aumiller et al. (2022). It is based on human-written document summaries of EU legal acts published on the earlier mentioned EUR-Lex portal\footnote{Not all publications include document summaries. The ones that do are usually important legal acts, such as regulations, directives, and decisions.}. Both legal documents and their summaries exist as cross-lingual paragraph-aligned data in several of the 24 official EU languages. The dataset consists of up to 1{,}500 document-summary pairs per language, with some acts available in all languages.
+
+EUR-Lex-Sum was created to provide a benchmark resource for research on legal text summarization, especially in cross-lingual contexts. In addition to the data acquisition and dataset creation process details, the authors conducted an exploratory analysis of the dataset. Metrics such as data quality, temporal distribution, document structure and summarization-related metrics (length distribution, compress ratio and $n$-gram novelty). They also experimented with several baseline models for extractive and abstractive summarization, both monolingual and cross-lingual as a reference for future work.
+
+While EUR-Lex-Sum does not represent a dynamic system per se, it can be a useful resource and benchmark for summarization components within such a system.
+
+
+\subsection{LexDrafter}
+
+LexDrafter \cite{lexdrafter}, proposed by Ashish Chouhan and Michael Gertz (2024), is an AI-assisted drafting framework designed to create or suggest terminology definitions for new legislative documents. It uses retrieval-augmented generation (RAG) and existing term definitions present in different legislative documents. It addresses the challenge of drafting new legislative definitions in a consistent manner with automated support for better quality and efficiency.
+
+The LexDrafter framework realizes two workflows:
+
+\begin{enumerate}
+    \item \textbf{Creating document and definition corpus:} Takes legal acts from EUR-Lex database as input, preprocesses them, and stores them in an Information Retrieval (IR) system, building a document corpus and a definition corpus. The definition corpus consists of extracted term definitions, and the document corpus consists of the properly fragmented texts of legal acts. The workflow is illustrated in \Cref{fig:workflow1}.
+    \item \textbf{Identifying and generating definitions:} Takes a term selected by the user and either determines existing definitions from the definition corpus or generates a definition for that term using a RAG model. The RAG model generates a definition by retrieving fragments using a lexicographic search retriever and passing it to LLMs (Vicuna-7b and LLaMA-7b) as a prompt. The workflow is illustrated in \Cref{fig:workflow2}.
+\end{enumerate}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/lexdrafter-workflow1.png}
+    \caption{Overview of the LexDrafter workflow to build the document and definition corpus \cite{lexdrafter}. Legal acts based on Celex ID are extracted from the EUR-Lex platform and filtered to consider only legal acts in HTML format. The \textit{DocStruct} component extracts all information from legal acts and stores it in the document corpus; the DefExtract component identifies and extracts definitions from a document. The CiteResolver component resolves citations in explanations that have references.}
+    \label{fig:workflow1}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/lexdrafter-workflow2.png}
+    \caption{Overview of the LexDrafter definition generation workflow \cite{lexdrafter}. Terms to be defined are passed to the \textit{TermRetriever} component to retrieve matching definition elements. If a term is already defined in another legal act, the definition simply cites this legal act. If a definition does not exist, it is generated by the \textit{RAG} component. The \textit{Retriever} subcomponent retrieves fragments and passes these fragments along with the term to be defined to the generator to generate a definition for that term.}
+    \label{fig:workflow2}
+\end{figure}
+
+LexDrafter framework can be integrated into a legal document management system to assist editors in drafting and processing legal terminology. The framework is available as open-source software under the MIT license. Furthermore, the authors claim that in future work, they plan to automatically identify terms that need to be defined in a drafted document (for now, the terms are selected by the user) and consider legal acts from all domains on the EUR-Lex platform.
+
+
+\subsection{Modelling Legislative Systems into Property Graphs}
+
+Andrea Colombo et al. (2024) proposed a property graph (PG) data model for representing legislative systems \cite{property-graph}. In the graph model, legal documents are represented as nodes, and edges represent citations, modifications, and abrogations between documents. They implemented the model in the Italian legislative system, extracting data in Akoma Ntoso format \cite{akn} from the national legislative portal Normattiva \cite{normattiva}, transforming it into a PG, and storing it in a Neo4j graph database. The workflow relies on an ETL (Extract, Transform, Load) pipeline to build and update the graph database regularly. The pipeline consists of five steps:
+
+\begin{enumerate}
+    \item \textbf{Get data:} Ingest the data (the laws) from the source endpoint, i.e., Normattiva portal.
+    \item \textbf{Metadata extraction:} For each law, relevant metadata are extracted by leveraging the corresponding Akoma Ntoso tags. Such information is assigned to laws as node attributes. 
+    \item \textbf{Domain classification:} Enrich the metadata of each law with its domain. In case of the Italian legislative system, the domains refer to the government departments (ministries) involved in the law.
+    \item \textbf{Text parsing:} Decompose the law text into its hierarchical structure (parts, titles, chapters, articles, etc.), utilizing the Akoma Ntoso format.
+    \item \textbf{Get citations:} Retrieve the citations that connect laws, potentially via articles, and create the corresponding edges in the PG.
+\end{enumerate}
+
+Additionally, the unique features of the modeled legislative system can be integrated into the PG schema as additional properties. The ETL pipeline is illustrated in \Cref{fig:etl-pipeline}, while the PG schema is shown in \Cref{fig:pg-schema}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/etl-pipeline.png}
+    \caption{ETL pipeline to build the Italian Legislative Property Graph \cite{property-graph}.}
+    \label{fig:etl-pipeline}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/pg-schema.png}
+    \caption{PG schema \cite{property-graph}.}
+    \label{fig:pg-schema}
+\end{figure}
+
+The PG model facilitates advanced querying and analysis of legislative documents and the legislative system as a whole. The authors mention some examples of such queries:
+
+\begin{itemize}
+    \item \textbf{Law-centric queries:}
+    \begin{itemize}
+        \item laws enacted per year
+        \item laws never cited after publication
+        \item detection of outdated laws
+    \end{itemize}
+    \item \textbf{Legislative pattern queries:}
+    \begin{itemize}
+        \item articles that have been used as legal basis when already abrogated
+        \item number of tabular attachments per law for each domain
+        \item average number of amendments to government decrees
+    \end{itemize}
+    \item \textbf{Legislative chain paths:}
+    \begin{itemize}
+        \item dependencies and legal basis of a given law
+        \item analysis of government repealing attitude toward its predecessors
+        \item degrees of separation from the Constitution (the fundamental law of the Italian Republic)
+    \end{itemize}
+\end{itemize}
+
+The PG model together with the ETL pipeline are reasonable frameworks for representing and managing legislative system. However, it needs to be adapted to the specific characteristics of the system, possibly adding new node and edge types, as well as properties. Still, the Akoma Ntoso format, which the PG schema was built upon, is generic and flexible enough to be adapted to different legislative systems.
+
+
+\subsection{Eunomos}
+
+Eunomos \cite{eunomos} is an advanced legal document and knowledge management system with a web-based interface, described by Guido Boella et al. (2016). Similar to the aforementioned PG model, Eunomos was implemented for the Italian legislative system, but claims to be extensible to the whole EU legislation. It is based on legislative XML standards and ontologies, specifically NormaInRete (NIR) standard \cite{nir} (Italian national XML standard for legislative documents) and Legal Taxonomy Syllabus (LTS) ontology \cite{lts}.
+
+The authors identify a range of issues in legislation management and offer approaches to address them in the Eunomos system (summarized in \cite{eunomos-summary}):
+
+\begin{itemize}
+
+    \item \textbf{Scope, volume, and complexity:} The law is expanding and becoming harder to manage at scale.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Create a large database of laws automatically downloaded from legislative portals, converted into legislative XML, and regularly updated.
+    \end{itemize}
+
+    \item \textbf{Specialization:} Users often only need specific portions of a law relevant to their specific field.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Use semi-automated classification of articles so users can filter and view only those sections relevant to their domain of interest.
+    \end{itemize}
+
+    \item \textbf{Fragmentation:} Laws are scattered across different jurisdictional levels (European, national, and regional).
+    \begin{itemize}
+        \item[$\hookrightarrow$] Provide a single Web interface that aggregates and displays legislation from all jurisdictional levels in one place.
+    \end{itemize}
+
+    \item \textbf{Updates and abrogations:} Laws change frequently, and implicit modifications or abrogations are difficult to track.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Implement alert messages for new relevant legislation, provide consolidated text alongside original versions, and use an annotation mechanism to link laws to their amending pieces via implicit cross-references.
+    \end{itemize}
+
+    \item \textbf{Variation in legal ``terms of art'':} Legal terms change meaning depending on context and time.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Utilize multi-level, updatable domain-specific ontologies where terms are aligned with multiple concepts and definitions, linked directly to textual sources.
+    \end{itemize}
+
+    \item \textbf{Vague and imprecise language:} The inherent ambiguity of legal prose hinders clear interpretation.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Provide additional information, clarifications, and interpretations manually supplied by knowledge engineers through legal research.
+    \end{itemize}
+
+    \item \textbf{Cross-reference accessibility:} Navigating between referenced articles is cumbersome.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Offer a ``hover'' facility to show referenced text in a pop-up box or hyperlinks to view the referenced article in its full context.
+    \end{itemize}
+
+    \item \textbf{The Resource Bottleneck:} Building a reliable legal knowledge base requires too many high-level, overlapping competencies.
+    \begin{itemize}
+        \item[$\hookrightarrow$] Decouple all necessary competences (legal, technical, and engineering) to streamline the creation of the knowledge base for regulatory compliance.
+    \end{itemize}
+
+\end{itemize}
+
+The architecture of Eunomos is composed of three layers:
+
+\begin{itemize}
+    \item \textbf{Data layer:} A PostgreSQL database of Italian national laws that are processed for domain classification using Support Vector Machines (SVM) and evaluated for document similarity using Cosine Similarity with TF-IDF. Then the legislative text is structured into the NIR XML standard using the ITTIG\footnote{Institute of Legal Information Theory and Techniques} XML parser.
+    \item \textbf{Business logic layer:} Employs a LTS ontology for legal terms, which are augmented with lexical-semantic relations and contextual interpretations, then linked to the source law using the TULE parser \cite{tule}.
+    \item \textbf{Presentation layer:} A web-based interface for interacting with the system. It allows users to search, view, manage legislative documents, and access alerts and annotations. It also provides interface for knowledge engineers to manage the knowledge base.
+\end{itemize}
+
+The database is populated using web crawlers that periodically check official legislative portals for new or updated laws. Key components of the system are illustrated in \Cref{fig:eunomos-components}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/eunomos-components.png}
+    \caption{Key components of the Eunomos system \cite{eunomos}.}
+    \label{fig:eunomos-components}
+\end{figure}
+
+In the paper, the authors describe two workflows for using Eunomos:
+
+\begin{itemize}
+    \item \textbf{User workflow:} This workflow supports legal researchers and practitioners in searching, navigating, and monitoring legal documents and concepts, ensuring access to relevant, reliable, and up-to-date legal information with minimal technical overhead. The search interface of Eunomos is shown in \Cref{fig:eunomos-interface}.
+    \item \textbf{Knowledge engineer workflow:} This workflow supports experts who model, annotate, and maintain the legal knowledge base (ontologies, classifications, links between norms), ensuring that the creation and upkeep of structured legal knowledge is systematic and cost-effective.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{images/eunomos-interface.png}
+    \caption{The search interface of the Eunomos system \cite{eunomos}.}
+    \label{fig:eunomos-interface}
+\end{figure}
+
+Future work focuses on consolidating legal texts across different versions, enabling multilingual search, extending the underlying ontology, and improving information extraction. The authors note that maintaining the legal data resource requires substantial ongoing effort.
+
+As for the availability, the Eunomos system is the basis of the Menslegis commercial service for compliance, which was distributed by Nomotika, a spinoff from the
+University of Turin \cite{nomotika}. It is not publicly deployed as a free portal or open repository.

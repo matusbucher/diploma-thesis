@@ -1,0 +1,269 @@
+\documentclass[12pt, twoside]{book}
+%\documentclass[12pt, oneside]{book}  % single-sided printing
+
+% correct margin setting
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3.5cm,right=2cm]{geometry}
+% enabling fonts for UTF8 encoding
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% setting line spacing according to the directive
+\linespread{1.25} % a value of 1.25 should correspond to 1.5 line spacing
+
+% tells LaTeX not to stretch vertical space to fill the page
+\raggedbottom
+
+\usepackage{footnote}
+
+\usepackage{setspace}
+
+\usepackage{tocloft}
+
+\setcounter{tocdepth}{3}    % Controls depth of entries in Table of Contents
+\setcounter{secnumdepth}{3} % Controls depth of numbering for section titles
+
+
+% package for better display of references
+\usepackage[backend=biber,url=true]{biblatex}
+\addbibresource{references.bib}
+
+\DeclareFieldFormat{url}{\newline\url{#1}}
+
+% package for advanced color usage
+\usepackage{xcolor}
+
+% package for inserting images
+\usepackage{graphicx}
+
+% package for inserting entire pdf documents (thesis assignment)
+\usepackage{pdfpages}
+
+% package for properly formatting URLs
+\usepackage{url}
+% package for hyperlinks within the document (we will remove the colored frames around the lines so that the pdf looks the same as the printed version)
+\usepackage[hidelinks,breaklinks]{hyperref}
+
+% package for importing source code
+\usepackage{listings}
+
+\usepackage{cleveref}
+\crefname{table}{list}{lists}
+
+\usepackage{tikz}
+
+% package for adjustwidth environment
+\usepackage{changepage}
+
+% idk
+\usepackage{fancyvrb}
+
+\usepackage{caption}
+
+% package for proper functioning of the figure [H] environment
+\usepackage{float}
+
+% package for large tables
+\usepackage{longtable}
+
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+
+% ------------------------------------------------
+
+\def\mfrok{2027}
+\def\mfnazov{Editorial system for processing and managing European cybersecurity documents}
+\def\mftyp{Diploma Thesis}
+\def\mfautor{Bc. Matúš Bucher}
+\def\mfskolitel{doc. RNDr. Daniel Olejár, PhD.}
+
+\def\mfmiesto{Bratislava, \mfrok}
+
+\def\mfodbor{Computer Science}
+\def\program{Computer Science}
+
+\def\mfpracovisko{Department of Computer Science}
+
+\begin{document}
+\frontmatter
+\pagestyle{empty}
+
+% -------------
+% --- Cover ---
+% -------------
+
+\begin{center}
+  \sc\large
+  Comenius University in Bratislava\\
+  Faculty of Mathematics, Physics and Informatics
+
+\vfill
+
+{\LARGE\mfnazov}\\
+\mftyp
+\end{center}
+
+\vfill
+
+{
+\sc\large 
+\noindent \mfrok\\
+\mfautor
+}
+
+\cleardoublepage
+
+
+% ------------------
+% --- Title page ---
+% ------------------
+
+\noindent
+
+\begin{center}
+\sc  
+\large
+  Comenius University in Bratislava\\
+  Faculty of Mathematics, Physics and Informatics
+
+\vfill
+
+{\LARGE\mfnazov}\\
+\mftyp
+\end{center}
+
+\vfill
+
+\noindent
+\begin{tabular}{ll}
+Study Programme: & \program \\
+Field of Study: & \mfodbor \\
+Department: & \mfpracovisko \\
+Supervisor: & \mfskolitel \\
+\end{tabular}
+
+\vfill
+
+
+\noindent \mfmiesto\\
+\mfautor
+
+\cleardoublepage
+
+
+% ------------------
+% --- Assignment ---
+% ------------------
+
+\newpage
+\setcounter{page}{3}
+\includepdf{images/assignment-sk.pdf}
+
+\includepdf{images/assignment-en.pdf}
+
+
+% -----------------------
+% --- Acknowledgments ---
+% -----------------------
+\newpage
+\pagestyle{plain}
+~
+
+\vfill
+{\bf Acknowledgments:} I would like to thank my supervisor, doc. RNDr. Daniel Olejár, PhD.\ for his guidance and advice.
+
+
+% -------------------------
+% --- Abstract : Slovak ---
+% -------------------------
+\newpage
+\section*{Abstrakt}
+
+TODO
+
+\paragraph*{Kľúčové slová:} legislatívne dokumenty, spracovanie textu, správa dokumentov, XML
+
+
+% --------------------------
+% --- Abstract : English ---
+% --------------------------
+\newpage 
+\section*{Abstract}
+
+TODO
+
+
+\paragraph*{Keywords:} legislative documents, text processing, document management, XML
+
+
+% ---------------
+% --- Preface ---
+% ---------------
+%\newpage 
+%
+%
+%\chapter*{Preface} %
+
+
+% -------------------------
+% --- Table of contents ---
+% -------------------------
+
+\cleardoublepage 
+
+\tableofcontents
+
+
+% -----------------------------------
+% --- Lists of tables and figures ---
+% -----------------------------------
+
+\newpage 
+
+\listoftables
+
+\newpage
+
+\listoffigures
+
+\newpage
+
+
+% ----------------
+% --- Chapters ---
+% ----------------
+
+\mainmatter
+\pagestyle{headings}
+
+\input intro.tex 
+
+\input chapters/chapter-1.tex
+
+\input chapters/chapter-2.tex
+
+\input conclusion.tex
+
+
+% --------------------
+% --- Bibliography ---
+% --------------------
+
+\newpage	
+
+\backmatter
+
+\thispagestyle{empty}
+\clearpage
+
+\printbibliography 
+
+
+% ------------------
+% --- Appendices ---
+% ------------------
+
+% \input appendix-A.tex
+
+\end{document}
