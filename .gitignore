@@ -334,5 +334,8 @@ TSWLatexianTemp*
 # VSCode
 .vscode/*
 
+# TSTeX modules
+tstex_modules/
+
 # Build directory
 build/
